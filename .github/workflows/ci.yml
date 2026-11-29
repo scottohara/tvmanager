@@ -25,7 +25,7 @@ jobs:
       - name: Install node
         uses: actions/setup-node@v6
         with:
-          node-version-file: .tool-versions
+          node-version-file: mise.toml
           cache: npm
 
       - name: Install dependencies
