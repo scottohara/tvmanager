@@ -5,11 +5,11 @@ import window from "~/components/window";
 if ("serviceWorker" in window.navigator) {
 	window.navigator.serviceWorker.register("/service-worker.js").then(
 		(registration: ServiceWorkerRegistration): void =>
-			window.console.log(
+			window.console.info(
 				`ServiceWorker registration successful with scope: ${registration.scope}`,
 			),
 		(error: unknown): void =>
-			window.console.log(
+			window.console.error(
 				`ServiceWorker registration failed: ${error as string}`,
 			),
 	);
@@ -18,7 +18,7 @@ if ("serviceWorker" in window.navigator) {
 if ("storage" in window.navigator) {
 	window.navigator.storage
 		.persist()
-		.catch((error: unknown): void => window.console.log(error));
+		.catch((error: unknown): void => window.console.error(error));
 }
 
 // Get a reference to the application controller singleton

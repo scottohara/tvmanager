@@ -185,7 +185,7 @@ export default class List {
 				validAction = true;
 				break;
 			default:
-				window.alert(`${action as string} is not a valid action`);
+				window.console.error(`${action as string} is not a valid action`);
 		}
 
 		// For edit/delete modes, we want the application controller to remember the current scroll position

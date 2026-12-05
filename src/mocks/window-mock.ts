@@ -23,13 +23,14 @@ class WindowMock {
 		setItem: sinon.stub(),
 	};
 
-	public readonly alert: SinonStub = sinon.stub();
-
 	public readonly confirm: SinonStub = sinon.stub();
 
 	public readonly fetch: SinonStub = sinon.stub();
 
-	public readonly console: { log: SinonStub } = { log: sinon.stub() };
+	public readonly console: { error: SinonStub; info: SinonStub } = {
+		error: sinon.stub(),
+		info: sinon.stub(),
+	};
 
 	public readonly setTimeout: SinonStub = sinon.stub().yields();
 

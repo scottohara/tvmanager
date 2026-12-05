@@ -369,8 +369,8 @@ describe("List", (): void => {
 						expect(appController.getScrollPosition).to.have.been.called);
 				}
 
-				it("should not show an alert", (): Chai.Assertion =>
-					expect(WindowMock.alert).to.not.have.been.called);
+				it("should not log an error", (): Chai.Assertion =>
+					expect(WindowMock.console.error).to.not.have.been.called);
 			});
 		});
 
@@ -378,8 +378,8 @@ describe("List", (): void => {
 			beforeEach((): void => list.setAction("invalid" as ListAction));
 			it("should not save the scroll position", (): Chai.Assertion =>
 				expect(appController.getScrollPosition).to.not.have.been.called);
-			it("should show an alert", (): Chai.Assertion =>
-				expect(WindowMock.alert).to.have.been.calledWith(
+			it("should log an error", (): Chai.Assertion =>
+				expect(WindowMock.console.error).to.have.been.calledWith(
 					"invalid is not a valid action",
 				));
 			it("should not set the action", (): Chai.Assertion =>
