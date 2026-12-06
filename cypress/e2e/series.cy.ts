@@ -1,5 +1,8 @@
 import {
+	cancelDeleteButton,
 	checkProgress,
+	confirmDeleteButton,
+	deleteConfirmation,
 	firstListItem,
 	footerLeftButton,
 	footerRightButton,
@@ -217,8 +220,11 @@ describe("Series", (): void => {
 		);
 
 		it("should do nothing if the delete is not confirmed", (): void => {
-			cy.on("window:confirm", (): boolean => false);
 			cy.get(firstListItem).click();
+			cy.get(deleteConfirmation).should("be.visible");
+			cy.focused().should("match", cancelDeleteButton);
+			cy.get(cancelDeleteButton).click();
+			cy.get(deleteConfirmation).should("not.be.visible");
 			cy.get(firstListItem).should("contain.text", "Series A");
 		});
 
@@ -228,6 +234,7 @@ describe("Series", (): void => {
 				body: "Delete failed",
 			});
 			cy.get(secondListItem).click();
+			cy.get(confirmDeleteButton).click();
 			cy.get(firstListItem).should("contain.text", "Series A");
 			cy.get(notices).should("be.visible");
 			cy.get(notices).should("contain.text", "Delete failed");
@@ -235,6 +242,7 @@ describe("Series", (): void => {
 
 		it("should not show the deleted item in the Series view", (): void => {
 			cy.get(firstListItem).click();
+			cy.get(confirmDeleteButton).click();
 			cy.get(list).should("not.contain.text", "Series A");
 		});
 	});

@@ -390,13 +390,28 @@ describe("List", (): void => {
 	describe("tap", (): void => {
 		let viewEventHandler: SinonStub<[number], void>,
 			editEventHandler: SinonStub<[number], void> | null | undefined,
-			deleteEventHandler: SinonStub<[number], void> | undefined;
+			deleteEventHandler: SinonStub<[number], void> | undefined,
+			deleteConfirmation: HTMLDialogElement,
+			cancelButton: HTMLButtonElement,
+			deleteButton: HTMLButtonElement;
 
 		beforeEach((): void => {
 			viewEventHandler = sinon.stub();
-			WindowMock.confirm.resetHistory();
 			editEventHandler = undefined;
 			deleteEventHandler = undefined;
+
+			deleteConfirmation = document.createElement("dialog");
+			deleteConfirmation.id = "deleteConfirmation";
+			deleteConfirmation.innerHTML = `
+				<form method="dialog">
+					<button value="cancel" autofocus>Cancel</button>
+					<button value="delete">Delete</button>
+				</form>
+			`;
+			[cancelButton, deleteButton] = Array.from(
+				deleteConfirmation.querySelectorAll("button"),
+			);
+			document.body.append(deleteConfirmation);
 		});
 
 		validActions.forEach((validAction: ListAction): void => {
@@ -417,8 +432,8 @@ describe("List", (): void => {
 							await list["tap"](0);
 						});
 
-						it("should not trigger a confirm prompt", (): Chai.Assertion =>
-							expect(WindowMock.confirm).to.not.have.been.called);
+						it("should not show the delete confirmation", (): Chai.Assertion =>
+							expect(deleteConfirmation.open).to.be.false);
 						it("should not trigger the event handler", (): Chai.Assertion =>
 							expect(eventHandler).to.not.have.been.called);
 					});
@@ -431,32 +446,65 @@ describe("List", (): void => {
 					});
 
 					if ("delete" === validAction) {
-						describe("confirmed", (): void => {
-							beforeEach(async (): Promise<void> => {
-								WindowMock.confirm.returns(true);
-								list["action"] = validAction;
-								await list["tap"](0);
+						let tapped: Promise<void>;
+
+						beforeEach((): void => {
+							list["action"] = validAction;
+							tapped = list["tap"](0);
+						});
+
+						describe("awaiting confirmation", (): void => {
+							afterEach(async (): Promise<void> => {
+								cancelButton.click();
+								await tapped;
 							});
 
-							it("should trigger a confirm prompt", (): Chai.Assertion =>
-								expect(WindowMock.confirm).to.have.been.calledWith(
-									"Delete this item?",
-								));
+							it("should show the delete confirmation as a modal", (): Chai.Assertion =>
+								expect(deleteConfirmation.matches(":modal")).to.be.true);
+							it("should focus the cancel button", (): Chai.Assertion =>
+								expect(document.activeElement).to.equal(cancelButton));
+							it("should not trigger the event handler", (): Chai.Assertion =>
+								expect(eventHandler).to.not.have.been.called);
+						});
+
+						describe("confirmed", (): void => {
+							beforeEach(async (): Promise<void> => {
+								deleteButton.click();
+								await tapped;
+							});
+
+							it("should close the delete confirmation", (): Chai.Assertion =>
+								expect(deleteConfirmation.open).to.be.false);
 							it("should trigger the event handler", (): Chai.Assertion =>
-								expect(eventHandler).to.have.been.called);
+								expect(eventHandler).to.have.been.calledWith(0));
 						});
 
 						describe("aborted", (): void => {
 							beforeEach(async (): Promise<void> => {
-								WindowMock.confirm.returns(false);
-								list["action"] = validAction;
-								await list["tap"](0);
+								cancelButton.click();
+								await tapped;
 							});
 
-							it("should trigger a confirm prompt", (): Chai.Assertion =>
-								expect(WindowMock.confirm).to.have.been.calledWith(
-									"Delete this item?",
-								));
+							it("should close the delete confirmation", (): Chai.Assertion =>
+								expect(deleteConfirmation.open).to.be.false);
+							it("should not trigger the event handler", (): Chai.Assertion =>
+								expect(eventHandler).to.not.have.been.called);
+						});
+
+						describe("dismissed after a previous confirmation", (): void => {
+							beforeEach(async (): Promise<void> => {
+								deleteButton.click();
+								await tapped;
+								eventHandler.resetHistory();
+
+								const dismissed = list["tap"](0);
+
+								deleteConfirmation.requestClose();
+								await dismissed;
+							});
+
+							it("should close the delete confirmation", (): Chai.Assertion =>
+								expect(deleteConfirmation.open).to.be.false);
 							it("should not trigger the event handler", (): Chai.Assertion =>
 								expect(eventHandler).to.not.have.been.called);
 						});
@@ -466,8 +514,8 @@ describe("List", (): void => {
 							await list["tap"](0);
 						});
 
-						it("should not trigger a confirm prompt", (): Chai.Assertion =>
-							expect(WindowMock.confirm).to.not.have.been.called);
+						it("should not show the delete confirmation", (): Chai.Assertion =>
+							expect(deleteConfirmation.open).to.be.false);
 						it("should trigger the event handler", (): Chai.Assertion =>
 							expect(eventHandler).to.have.been.called);
 					}
@@ -481,11 +529,13 @@ describe("List", (): void => {
 				await list["tap"](0);
 			});
 
-			it("should not trigger a confirm prompt", (): Chai.Assertion =>
-				expect(WindowMock.confirm).to.not.have.been.called);
+			it("should not show the delete confirmation", (): Chai.Assertion =>
+				expect(deleteConfirmation.open).to.be.false);
 			it("should not trigger the event handler", (): Chai.Assertion =>
 				expect(eventHandler).to.not.have.been.called);
 		});
+
+		afterEach((): void => deleteConfirmation.remove());
 	});
 
 	afterEach((): void => containerElement.remove());

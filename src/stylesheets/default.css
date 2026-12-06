@@ -738,6 +738,62 @@ div.notice {
 	}
 }
 
+/* Delete confirmation */
+#deleteConfirmation {
+	--corner-radius: 14px;
+
+	background-color: var(--default-alternate-background-color);
+	color: var(--default-text-color);
+	border: 0;
+	border-radius: var(--corner-radius);
+	padding: 0;
+	width: 270px;
+	text-align: center;
+	overflow: hidden;
+
+	&:modal {
+		overscroll-behavior: contain;
+	}
+
+	&::backdrop {
+		background-color: rgba(0, 0, 0, 0.4);
+		overflow: hidden;
+		overscroll-behavior: contain;
+	}
+
+	h1 {
+		background-color: transparent;
+		border: 0;
+		padding: 19px 16px;
+	}
+
+	form {
+		display: flex;
+		border-top: 1px solid var(--default-separator-color);
+	}
+
+	button {
+		flex: 1;
+		background: none;
+		border: 0;
+		padding: 11px 0;
+		font: inherit;
+		font-weight: 400;
+		color: var(--default-action-color);
+		outline-offset: -2px;
+
+		&:first-child {
+			border-bottom-left-radius: var(--corner-radius);
+		}
+
+		&:last-child {
+			border-bottom-right-radius: var(--corner-radius);
+			border-left: 1px solid var(--default-separator-color);
+			color: var(--default-caution-color);
+		}
+	}
+}
+
 /* List index */
 #index {
 	display: none;

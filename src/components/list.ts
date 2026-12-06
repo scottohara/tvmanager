@@ -30,6 +30,10 @@ export default class List {
 		return document.querySelector("#index") as HTMLUListElement;
 	}
 
+	private get deleteConfirmation(): HTMLDialogElement {
+		return document.querySelector("#deleteConfirmation") as HTMLDialogElement;
+	}
+
 	public refresh(): void {
 		const groupNames: HTMLLIElement[] = [];
 
@@ -212,7 +216,7 @@ export default class List {
 
 			case "delete":
 				if (undefined !== this.deleteEventHandler) {
-					if (window.confirm("Delete this item?")) {
+					if (await this.confirmDelete()) {
 						await this.deleteEventHandler(itemIndex);
 					}
 				}
@@ -221,5 +225,20 @@ export default class List {
 			case undefined:
 			default:
 		}
+	}
+
+	private async confirmDelete(): Promise<boolean> {
+		return new Promise((resolve: (confirmed: boolean) => void): void => {
+			const dialog = this.deleteConfirmation;
+
+			// Dismissing with Esc or a back gesture sets no return value, so clear any left over from a previous confirmation
+			dialog.returnValue = "";
+			dialog.addEventListener(
+				"close",
+				(): void => resolve("delete" === dialog.returnValue),
+				{ once: true },
+			);
+			dialog.showModal();
+		});
 	}
 }

@@ -23,8 +23,6 @@ class WindowMock {
 		setItem: sinon.stub(),
 	};
 
-	public readonly confirm: SinonStub = sinon.stub();
-
 	public readonly fetch: SinonStub = sinon.stub();
 
 	public readonly console: { error: SinonStub; info: SinonStub } = {

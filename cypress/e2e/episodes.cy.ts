@@ -1,16 +1,7 @@
 import {
-	episodeName,
-	expected,
-	missed,
-	recorded,
-	statusDate,
-	unscheduled,
-	unscheduledLabel,
-	unverified,
-	unverifiedLabel,
-	watched,
-} from "~/support/episode";
-import {
+	cancelDeleteButton,
+	confirmDeleteButton,
+	deleteConfirmation,
 	firstListItem,
 	footerLeftButton,
 	footerRightButton,
@@ -26,6 +17,18 @@ import {
 	secondListItem,
 	thirdListItem,
 } from "~/support/e2e";
+import {
+	episodeName,
+	expected,
+	missed,
+	recorded,
+	statusDate,
+	unscheduled,
+	unscheduledLabel,
+	unverified,
+	unverifiedLabel,
+	watched,
+} from "~/support/episode";
 import type { EpisodeListItem } from "~/support/types";
 import type { EpisodeStatus } from "~/models";
 
@@ -337,8 +340,11 @@ describe("Episodes", (): void => {
 		);
 
 		it("should do nothing if the delete is not confirmed", (): void => {
-			cy.on("window:confirm", (): boolean => false);
 			cy.get(firstListItem).click();
+			cy.get(deleteConfirmation).should("be.visible");
+			cy.focused().should("match", cancelDeleteButton);
+			cy.get(cancelDeleteButton).click();
+			cy.get(deleteConfirmation).should("not.be.visible");
 			cy.get(firstListItem).should("contain.text", "Episode A");
 		});
 
@@ -348,6 +354,7 @@ describe("Episodes", (): void => {
 				body: "Delete failed",
 			});
 			cy.get(firstListItem).click();
+			cy.get(confirmDeleteButton).click();
 			cy.get(firstListItem).should("contain.text", "Episode A");
 			cy.get(notices).should("be.visible");
 			cy.get(notices).should("contain.text", "Delete failed");
@@ -355,6 +362,7 @@ describe("Episodes", (): void => {
 
 		it("should not show the deleted item in the Episodes view", (): void => {
 			cy.get(firstListItem).click();
+			cy.get(confirmDeleteButton).click();
 			cy.get(list).should("not.contain.text", "Episode A");
 		});
 	});

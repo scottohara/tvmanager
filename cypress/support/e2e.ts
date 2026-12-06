@@ -26,6 +26,10 @@ export const footerRightButton = "#footerRightButton";
 export const notices = "#notices";
 export const dismissNoticeButton = "#notices > div.notice > a:first-of-type";
 
+export const deleteConfirmation = "#deleteConfirmation";
+export const cancelDeleteButton = `${deleteConfirmation} button[value="cancel"]`;
+export const confirmDeleteButton = `${deleteConfirmation} button[value="delete"]`;
+
 const progressBar = `${listItem} > div.progressBar`,
 	progressTotal = `${progressBar} div.total`,
 	progressWatched = `${progressBar} div.watched`,
