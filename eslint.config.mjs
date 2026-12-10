@@ -17,8 +17,6 @@ export default defineConfig(
 			camelcase: "off",
 			// Temporarily disabled, see https://github.com/scottohara/tvmanager/issues/83
 			"@typescript-eslint/no-this-alias": "off",
-			// Disabled to allow for PublicInterface
-			"@typescript-eslint/no-type-alias": "off",
 		},
 	},
 	{
