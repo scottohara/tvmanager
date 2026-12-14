@@ -35,7 +35,8 @@ export default class List {
 	}
 
 	public refresh(): void {
-		const groupNames: HTMLLIElement[] = [];
+		const groups: HTMLLIElement[] = [],
+			groupNames: HTMLLIElement[] = [];
 
 		// Clear any existing content from the container element
 		this.containerElement.innerHTML = "";
@@ -67,6 +68,7 @@ export default class List {
 							group.classList.add("group");
 							group.textContent = itemGroup;
 							itemElements.push(group);
+							groups.push(group);
 
 							groupName.textContent = itemGroup;
 							groupNames.push(groupName);
@@ -119,18 +121,14 @@ export default class List {
 			({ buttons, clientY }: PointerEvent): void => {
 				// Only proceed if we're dragging
 				if (1 === buttons) {
-					const groupItem = document.elementFromPoint(
-						index.getBoundingClientRect().left,
-						clientY,
-					);
+					const { top, height } = index.getBoundingClientRect(),
+						// Divide the index height into N segments (N = number of groups), and find the segment that we dragged to
+						position = Math.floor(((clientY - top) / height) * groups.length),
+						// Clamp to the first/last group in case of dragging beyond the bounds
+						groupIndex = Math.min(Math.max(position, 0), groups.length - 1);
 
-					// If the element under the pointer is within the index
-					if (groupItem && index.contains(groupItem)) {
-						// Find an element with an ID that matches the text and scroll it into view
-						document
-							.querySelector(`#group-${groupItem.textContent}`)
-							?.scrollIntoView(true);
-					}
+					// Scroll the group into view
+					groups[groupIndex].scrollIntoView(true);
 				}
 			},
 		);

@@ -212,50 +212,43 @@ describe("List", (): void => {
 			});
 
 			describe("with active button state", (): void => {
-				let elementFromPoint: SinonStub, element: HTMLLIElement;
+				const scenarios = [
+					{ description: "above the index", clientY: 50, group: "one" },
+					{ description: "over group one", clientY: 119, group: "one" },
+					{ description: "over group two", clientY: 120, group: "two" },
+					{ description: "below the index", clientY: 200, group: "two" },
+				];
+
+				let scrollIntoViewTwo: SinonStub;
 
 				beforeEach((): void => {
-					event = new PointerEvent("pointermove", { buttons: 1 });
-					elementFromPoint = sinon.stub(document, "elementFromPoint");
-					element = document.createElement("li");
-					element.textContent = "group-one";
+					scrollIntoViewTwo = sinon.stub(
+						document.querySelector("#group-group-two") as HTMLLIElement,
+						"scrollIntoView",
+					);
+					sinon
+						.stub(list["index"], "getBoundingClientRect")
+						.returns({ top: 100, height: 40 } as DOMRect);
 				});
 
-				describe("no element at point", (): void => {
-					beforeEach((): void => {
-						elementFromPoint.returns(null);
-						list["index"].dispatchEvent(event);
+				scenarios.forEach(({ description, clientY, group }): void => {
+					describe(`pointer ${description}`, (): void => {
+						beforeEach((): boolean =>
+							list["index"].dispatchEvent(
+								new PointerEvent("pointermove", { buttons: 1, clientY }),
+							),
+						);
+
+						it(`should scroll group ${group} into view`, (): void => {
+							const [expected, other] =
+								"one" === group
+									? [scrollIntoView, scrollIntoViewTwo]
+									: [scrollIntoViewTwo, scrollIntoView];
+
+							expect(expected).to.have.been.calledWith(true);
+							expect(other).to.not.have.been.called;
+						});
 					});
-
-					it("should do nothing", (): Chai.Assertion =>
-						expect(scrollIntoView).to.not.have.been.called);
-				});
-
-				describe("element not within index", (): void => {
-					beforeEach((): void => {
-						document.body.append(element);
-						elementFromPoint.returns(element);
-						list["index"].dispatchEvent(event);
-					});
-
-					it("should do nothing", (): Chai.Assertion =>
-						expect(scrollIntoView).to.not.have.been.called);
-				});
-
-				describe("element within index", (): void => {
-					beforeEach((): void => {
-						list["index"].append(element);
-						elementFromPoint.returns(element);
-						list["index"].dispatchEvent(event);
-					});
-
-					it("should scroll the corresponding group into view", (): Chai.Assertion =>
-						expect(scrollIntoView).to.have.been.calledWith(true));
-				});
-
-				afterEach((): void => {
-					elementFromPoint.restore();
-					element.remove();
 				});
 			});
 		});
