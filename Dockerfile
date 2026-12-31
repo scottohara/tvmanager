@@ -60,7 +60,7 @@ RUN apk add --no-cache \
 	tzdata; \
 	adduser --system --uid 100 tvmanager
 
-USER tvmanager
+USER 100
 WORKDIR /tvmanager
 ENV RACK_ENV=production
 ENV RAILS_ENV=production
